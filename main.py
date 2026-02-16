@@ -3,6 +3,7 @@ import os
 from fastapi import FastAPI, Header, HTTPException
 from starlette import status
 
+from ai.ai_controller import genAI
 from stormglass.stormglass_controller import get_stormglass_data
 
 app = FastAPI(
@@ -22,3 +23,13 @@ async def get_stormglass_forecast(x_api_key: str = Header(...)):
             detail="Accès non autorisé"
         )
     return get_stormglass_data(-37.8667, 174.8667)
+
+
+@app.get("/forecast/generate", summary="Génère le bulletin surf")
+async def get_forecast(x_api_key: str = Header(...)):
+    if x_api_key != API_PASSWORD:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Accès non autorisé"
+        )
+    return genAI()
